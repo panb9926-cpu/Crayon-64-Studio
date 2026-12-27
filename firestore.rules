@@ -1,0 +1,150 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // -----------------------------------------------------------------------
+    // Helpers
+    // -----------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSettingsMap(s) {
+      return s is map
+        && s.keys().size() >= 1
+        && s.keys().size() <= 10
+        && s.keys().hasOnly([
+          'paper',
+          'crayon',
+          'appearance',
+          'audio',
+          'canvas',
+          'export',
+          'backdrop',
+          'screensaver',
+          'tools',
+          'misc'
+        ])
+        && (!('paper' in s) || s.paper is map)
+        && (!('crayon' in s) || s.crayon is map)
+        && (!('appearance' in s) || s.appearance is map)
+        && (!('audio' in s) || s.audio is map)
+        && (!('canvas' in s) || s.canvas is map)
+        && (!('export' in s) || s.export is map)
+        && (!('backdrop' in s) || s.backdrop is map)
+        && (!('screensaver' in s) || s.screensaver is map)
+        && (!('tools' in s) || s.tools is map)
+        && (!('misc' in s) || s.misc is map);
+    }
+
+    function isValidSettingsProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'description',
+          'schemaVersion',
+          'settings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'description',
+          'schemaVersion',
+          'settings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 64
+        && data.description is string
+        && data.description.size() <= 160
+        && data.schemaVersion is int
+        && data.schemaVersion == 1
+        && isValidSettingsMap(data.settings)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -----------------------------------------------------------------------
+    // Per-user saved studio settings profiles (strictly private)
+    // -----------------------------------------------------------------------
+    match /users/{userId}/settingsProfiles/{profileId} {
+      allow get: if isValidId(userId)
+        && isValidId(profileId)
+        && isOwner(userId);
+
+      allow list: if isValidId(userId)
+        && isOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isValidId(userId)
+        && isValidId(profileId)
+        && isVerifiedOwner(userId)
+        && isValidSettingsProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidId(profileId)
+        && isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid
+        && isValidSettingsProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'description',
+          'schemaVersion',
+          'settings',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId)
+        && isValidId(profileId)
+        && isVerifiedOwner(userId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // -----------------------------------------------------------------------
+    // Global default-deny catch-all
+    // -----------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

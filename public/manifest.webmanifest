@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Crayon 64 Studio",
+  "short_name": "Crayon 64",
+  "description": "Draw exclusively with wax crayons from classic 64-crayon boxes on realistic textured paper.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#FCD116",
+  "background_color": "#E8E1D3",
+  "categories": ["graphics", "productivity", "entertainment"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

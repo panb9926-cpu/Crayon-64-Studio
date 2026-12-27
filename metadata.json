@@ -1,0 +1,6 @@
+{
+  "name": "Crayon 64 Studio",
+  "description": "Draw exclusively with wax crayons from a classic 64-crayon box on a realistic textured paper canvas.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

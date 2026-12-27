@@ -1,0 +1,61 @@
+{
+  "entities": {
+    "UserSettingsProfile": {
+      "title": "UserSettingsProfile",
+      "description": "A named studio settings profile containing appearance, paper, crayon, audio, canvas, export, backdrop, screensaver, and tool preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "User-supplied profile name (1 to 64 characters)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional short note describing the profile (0 to 160 characters)."
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Settings bundle schema version (currently 1)."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Structured map of studio settings grouped by section (paper, crayon, appearance, audio, canvas, export, backdrop, screensaver, tools, misc)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "description",
+        "schemaVersion",
+        "settings",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}/settingsProfiles/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettingsProfile"
+      },
+      "description": "Per-user saved Crayon 64 Studio settings profiles. Strictly private to the authenticated owner."
+    }
+  }
+}
